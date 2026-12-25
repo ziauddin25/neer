@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#efe6d8"/>
+  <rect x="80" y="120" width="640" height="280" rx="12" fill="#dccfb8"/>
+  <rect x="120" y="160" width="170" height="200" rx="8" fill="#c9b99c"/>
+  <rect x="320" y="160" width="170" height="200" rx="8" fill="#bfae8e"/>
+  <rect x="520" y="160" width="160" height="200" rx="8" fill="#b3a181"/>
+  <text x="400" y="60" font-family="sans-serif" font-size="28" fill="#5d4c33" text-anchor="middle">Sample photo — Pallabi 3BHK</text>
+</svg>

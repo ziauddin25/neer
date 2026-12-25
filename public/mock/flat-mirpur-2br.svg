@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500" viewBox="0 0 800 500">
+  <rect width="800" height="500" fill="#e8e4f0"/>
+  <rect x="80" y="120" width="640" height="280" rx="12" fill="#c9c2dd"/>
+  <rect x="120" y="160" width="240" height="200" rx="8" fill="#b3a9cf"/>
+  <rect x="400" y="160" width="280" height="90" rx="8" fill="#a89ec4"/>
+  <rect x="400" y="280" width="280" height="80" rx="8" fill="#9d92ba"/>
+  <text x="400" y="60" font-family="sans-serif" font-size="28" fill="#4a4170" text-anchor="middle">Sample photo — Mirpur 2BHK</text>
+</svg>

@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+/*
+ * Neer (নীড়) design tokens — from Neer_Master_UI_UX_Design_Specification.md §2.2
+ * Core palette: #F5EEE7 bg, #212121 text, #9F7070 rose, #770101 primary.
+ */
+:root {
+  --background: 36 33% 93%;        /* #F5EEE7 warm ivory */
+  --surface: 36 30% 96%;          /* #FBF7F2 */
+  --foreground: 0 0% 13%;         /* #212121 charcoal */
+  --muted-foreground: 24 9% 42%;  /* #6E625D */
+  --card: 36 30% 96%;
+  --primary: 0 100% 15%;          /* #770101 deep burgundy */
+  --primary-hover: 0 100% 12%;    /* #5F0001 */
+  --primary-foreground: 0 0% 100%;
+  --rose: 8 21% 47%;              /* #9F7070 dusty rose */
+  --chip: 33 21% 88%;             /* #EAE0D7 */
+  --border: 30 25% 85%;           /* #E2D6CC */
+  --success: 152 50% 30%;         /* #287A55 */
+  --warning: 33 74% 36%;          /* #A66A18 */
+  --danger: 5 71% 40%;            /* #B3261E */
+  --radius: 1rem;
+}
+
+@theme inline {
+  --color-background: hsl(var(--background));
+  --color-surface: hsl(var(--surface));
+  --color-foreground: hsl(var(--foreground));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-card: hsl(var(--card));
+  --color-primary: hsl(var(--primary));
+  --color-primary-hover: hsl(var(--primary-hover));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-rose: hsl(var(--rose));
+  --color-chip: hsl(var(--chip));
+  --color-border: hsl(var(--border));
+  --color-success: hsl(var(--success));
+  --color-warning: hsl(var(--warning));
+  --color-danger: hsl(var(--danger));
+  --radius-lg: var(--radius);
+  --font-en: "Switzer", "Inter", Arial, sans-serif;
+  --font-bn: "Hind Siliguri", "Noto Sans Bengali", "Segoe UI", sans-serif;
+}
+
+html[lang="bn"] body {
+  font-family: var(--font-bn);
+}
+
+html[lang="en"] body {
+  font-family: var(--font-en);
+}
+
+body {
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- Neer animated burgundy backdrop ---- */
+@keyframes neer-drift-a {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(4%, -3%, 0) scale(1.08); }
+}
+@keyframes neer-drift-b {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1.05); }
+  50% { transform: translate3d(-4%, 4%, 0) scale(0.96); }
+}
+@keyframes neer-drift-c {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(3%, 3%, 0) scale(1.1); }
+}
+
+.neer-blob {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  pointer-events: none;
+  will-change: transform;
+}
+.neer-blob-a { animation: neer-drift-a 22s ease-in-out infinite; }
+.neer-blob-b { animation: neer-drift-b 26s ease-in-out infinite; }
+.neer-blob-c { animation: neer-drift-c 30s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .neer-blob-a, .neer-blob-b, .neer-blob-c { animation: none; }
+}
+
+/* Pointer cursor on interactive controls */
+button:not(:disabled),
+[role="button"],
+select,
+summary {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
