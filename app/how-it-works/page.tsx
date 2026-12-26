@@ -6,10 +6,8 @@ export const dynamic = "force-dynamic";
 export default function HowItWorksPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10">
-      <h1 className="text-3xl font-bold"><Tx k="how.title" /></h1>
-      <Card className="mt-6 p-6 md:p-8">
-        <p className="leading-relaxed text-foreground/90"><Tx k="how.body" /></p>
-      </Card>
+      <h1 className="text-center text-3xl font-bold"><Tx k="how.title" /></h1>
+      <p className="mx-auto mt-3 max-w-2xl text-center text-muted-foreground"><Tx k="how.body" /></p>
       <div className="mt-6 grid gap-4 md:grid-cols-3">
         {(["s1", "s2", "s3"] as const).map((step) => (
           <Card key={step} className="p-5">
@@ -18,6 +16,20 @@ export default function HowItWorksPage() {
             <p className="mt-1 text-sm text-muted-foreground"><Tx k={`home.how.${step}.body`} /></p>
           </Card>
         ))}
+      </div>
+      <div className="mt-8 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <video
+          className="aspect-video w-full"
+          autoPlay
+          muted
+          loop
+          playsInline
+          controls
+          preload="metadata"
+          poster="/videos/neer-how-it-works-poster.jpg"
+        >
+          <source src="/videos/neer-how-it-works.mp4" type="video/mp4" />
+        </video>
       </div>
     </main>
   );
