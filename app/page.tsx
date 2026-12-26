@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const listings = await listListings({});
-  const featured = listings.slice(0, 6);
+  const featured = listings.slice(0, 3);
   const requirements = await listRequirements({});
 
   return (
