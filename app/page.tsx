@@ -13,7 +13,6 @@ export const dynamic = "force-dynamic";
 export default async function HomePage() {
   const listings = await listListings({});
   const featured = listings.slice(0, 6);
-  const latest = listings.slice(0, 3);
   const requirements = await listRequirements({});
 
   return (
@@ -132,26 +131,6 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* Latest listings */}
-      <section className="mx-auto max-w-6xl px-4 py-14">
-        <h2 className="text-center text-2xl font-bold text-foreground">
-          <Tx k="home.latest.title" />
-        </h2>
-        <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">
-          <Tx k="home.latest.desc" />
-        </p>
-        <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {latest.map((l) => (
-            <PropertyCard key={l.id} listing={l} />
-          ))}
-        </div>
-        <div className="mt-6 flex justify-center">
-          <ButtonLink href="/properties?sort=newest" variant="outline">
-            <Tx k="common.viewAll" />
-          </ButtonLink>
-        </div>
-      </section>
-
       {/* Home requirements */}
       <section className="bg-surface py-14">
         <div className="mx-auto max-w-6xl px-4">
@@ -161,14 +140,14 @@ export default async function HomePage() {
           <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">
             <Tx k="home.requirements.desc" />
           </p>
-          <div className="mt-6 grid gap-5 md:grid-cols-3">
+          <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {requirements.slice(0, 3).map((r) => (
-              <RequirementCard key={r.id} requirement={r} areas={AREAS} />
+              <RequirementCard key={r.id} requirement={r} areas={AREAS} compact />
             ))}
           </div>
           <div className="mt-6 flex justify-center">
             <ButtonLink href="/requests" variant="outline">
-              <Tx k="common.viewAll" />
+              <Tx k="home.requirements.all" />
             </ButtonLink>
           </div>
         </div>

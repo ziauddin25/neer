@@ -115,7 +115,7 @@ const URGENCY_LABELS: Record<HomeRequirement["urgency"], string> = {
   flexible: "Flexible",
 };
 
-export function RequirementCard({ requirement, areas }: { requirement: HomeRequirement; areas: { id: string; name: string }[] }) {
+export function RequirementCard({ requirement, areas, compact }: { requirement: HomeRequirement; areas: { id: string; name: string }[]; compact?: boolean }) {
   const { t } = useLang();
   const areaNames = requirement.preferredAreaIds
     .map((id) => areas.find((a) => a.id === id)?.name)
@@ -125,28 +125,38 @@ export function RequirementCard({ requirement, areas }: { requirement: HomeRequi
   return (
     <Link
       href={`/requests/${requirement.id}`}
-      className="group flex flex-col rounded-2xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary"
+      className={cn(
+        "group flex flex-col rounded-2xl border border-border bg-card shadow-sm transition-shadow hover:shadow-md focus-visible:outline-2 focus-visible:outline-primary",
+        compact ? "gap-0 p-4" : "p-5"
+      )}
     >
       <div className="flex items-start justify-between gap-2">
         <div>
-          <p className="text-lg font-bold text-primary">
+          <p className={cn("font-bold text-primary", compact ? "text-base" : "text-lg")}>
             {formatBdt(requirement.budgetMin)}–{formatBdt(requirement.budgetMax)}
             <span className="text-sm font-normal text-muted-foreground">{t("requests.perMonth")}</span>
           </p>
-          <p className="mt-1 text-sm font-medium text-foreground">{areaNames || "—"}</p>
+          <p className={cn("mt-1 font-medium text-foreground", compact ? "text-xs" : "text-sm")}>{areaNames || "—"}</p>
         </div>
         <div className="flex flex-col items-end gap-1">
           {requirement.isDemo ? <DemoBadge /> : null}
           <Badge tone="rose">{URGENCY_LABELS[requirement.urgency]}</Badge>
         </div>
       </div>
-      <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{requirement.description}</p>
-      <div className="mt-4 flex items-center justify-between">
-        <p className="text-sm text-muted-foreground">
+      <p className={cn("line-clamp-2 text-muted-foreground", compact ? "mt-2 text-xs" : "mt-3 text-sm")}>{requirement.description}</p>
+      <div className={cn("mt-auto flex flex-col", compact ? "pt-8" : "pt-10")}>
+        <p className={cn("mb-4 text-muted-foreground", compact ? "text-xs" : "text-sm")}>
           {requirement.bedrooms} {t("common.bed")}
           {requirement.moveInDate ? ` · ${t("requests.moveIn")}: ${requirement.moveInDate}` : ""}
         </p>
-        <span className="text-sm font-semibold text-primary group-hover:underline">{t("requests.respond")} →</span>
+        <span
+          className={cn(
+            "w-full rounded-full border border-border bg-chip text-center font-semibold text-primary",
+            compact ? "px-3 py-1.5 text-xs" : "px-3 py-2 text-sm"
+          )}
+        >
+          {t("requests.respond")} →
+        </span>
       </div>
     </Link>
   );
