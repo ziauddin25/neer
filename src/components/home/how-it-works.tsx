@@ -12,17 +12,19 @@ export function HowItWorks() {
       <p className="mx-auto mt-2 max-w-2xl text-center text-muted-foreground">
         <Tx k="home.how.desc" />
       </p>
-      <div className="mt-6 grid gap-5 sm:grid-cols-3">
-        {["s1", "s2", "s3"].map((s) => (
-          <div key={s} className="rounded-2xl border border-border bg-card p-5">
-            <h3 className="font-semibold text-foreground">
-              <Tx k={`home.how.${s}.title`} />
-            </h3>
-            <p className="mt-1 text-sm text-muted-foreground">
-              <Tx k={`home.how.${s}.body`} />
-            </p>
-          </div>
-        ))}
+      <div className="mx-auto mt-8 max-w-4xl overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
+        <video
+          className="aspect-video w-full"
+          autoPlay
+          muted
+          loop
+          playsInline
+          controls
+          preload="metadata"
+          poster="/videos/neer-how-it-works-poster.jpg"
+        >
+          <source src="/videos/neer-how-it-works.mp4" type="video/mp4" />
+        </video>
       </div>
     </section>
   );
