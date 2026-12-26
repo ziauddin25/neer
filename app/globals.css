@@ -93,6 +93,43 @@ body {
   .neer-blob-a, .neer-blob-b, .neer-blob-c { animation: none; }
 }
 
+/* ---- Neer footer: architectural burgundy ---- */
+.footer-burgundy {
+  position: relative;
+  overflow: hidden;
+  background-color: hsl(var(--primary));
+  background-image:
+    radial-gradient(55vmax 45vmax at 82% -15%, hsl(var(--rose) / 0.22), transparent 60%),
+    radial-gradient(45vmax 45vmax at -15% 115%, hsl(var(--primary-hover) / 0.55), transparent 62%),
+    linear-gradient(155deg, hsl(var(--primary)) 0%, hsl(var(--primary-hover)) 58%, hsl(var(--primary)) 100%);
+}
+/* ---- Footer neighborhood scene animations ---- */
+.fsc-cloud-a { animation: fsc-drift 75s linear infinite; }
+.fsc-cloud-b { animation: fsc-drift 95s linear infinite; animation-delay: -40s; }
+@keyframes fsc-drift {
+  from { transform: translateX(-320px); }
+  to { transform: translateX(1760px); }
+}
+.fsc-bird { animation: fsc-bob 9s ease-in-out infinite; }
+@keyframes fsc-bob {
+  0%, 100% { transform: translate(0, 0); }
+  50% { transform: translate(16px, -10px); }
+}
+.fsc-tree {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: fsc-sway 8s ease-in-out infinite;
+}
+.fsc-tree-b { animation-delay: -3s; }
+.fsc-tree-c { animation-delay: -5.5s; }
+@keyframes fsc-sway {
+  0%, 100% { transform: rotate(-1.4deg); }
+  50% { transform: rotate(1.4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fsc-cloud-a, .fsc-cloud-b, .fsc-bird, .fsc-tree { animation: none; }
+}
+
 /* Pointer cursor on interactive controls */
 button:not(:disabled),
 [role="button"],
