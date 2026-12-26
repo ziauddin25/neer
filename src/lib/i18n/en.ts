@@ -50,6 +50,12 @@ const en: Record<string, string> = {
   "home.owners.title": "Are you an owner?",
   "home.owners.body": "Post your property on Neer and connect with matching seekers.",
   "home.faq.title": "Frequently asked questions",
+  "home.faq.q1": "Can I browse homes without an account?",
+  "home.faq.a1": "Yes, you can browse homes without creating an account. However, contacting owners or requesting a visit requires an account.",
+  "home.faq.q2": "Will everyone see my phone number?",
+  "home.faq.a2": "No, your phone number stays private. Owners can reach you by sending an inquiry or visit request.",
+  "home.faq.q3": "Can I search and rent with the same account?",
+  "home.faq.a3": "Yes — with one account you can search for homes, post your own requirements, and list properties.",
 
   // Properties
   "properties.title": "Homes for rent",
