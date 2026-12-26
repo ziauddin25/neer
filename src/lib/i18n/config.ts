@@ -1,6 +1,6 @@
 export type Locale = "bn" | "en";
 
-export const DEFAULT_LOCALE: Locale = "bn";
+export const DEFAULT_LOCALE: Locale = "en";
 export const LOCALES: Locale[] = ["bn", "en"];
 
 export const LOCALE_LABELS: Record<Locale, string> = {
