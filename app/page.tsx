@@ -7,6 +7,7 @@ import { FeaturedHomes } from "@/components/home/featured";
 import { HomeRequirements } from "@/components/home/requirements";
 import { HowItWorks } from "@/components/home/how-it-works";
 import { TrustCta } from "@/components/home/trust-cta";
+import { HomeFaq } from "@/components/home/faq";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default async function HomePage() {
       <HomeRequirements requirements={requirements} />
       <HowItWorks />
       <TrustCta />
+      <HomeFaq />
     </>
   );
 }
