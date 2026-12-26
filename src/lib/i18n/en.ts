@@ -209,6 +209,19 @@ const en: Record<string, string> = {
   "footer.terms": "Terms & privacy",
   "footer.rights": "All rights reserved.",
 
+  // Terms & privacy
+  "terms.title": "Terms & Privacy",
+  "terms.s1.title": "Terms of service",
+  "terms.s1.body": "By using Neer you agree to these terms. The platform aims to reduce middlemen in the rental market and connect tenants directly with owners.",
+  "terms.s2.title": "Account",
+  "terms.s2.body": "Provide accurate information when creating your account. You are responsible for the security and activity of your account.",
+  "terms.s3.title": "Listings & posts",
+  "terms.s3.body": "When posting a property, provide accurate and up-to-date information. Neer is not liable for incorrect or misleading listings.",
+  "terms.s4.title": "Privacy",
+  "terms.s4.body": "Your phone number and personal information stay private. Owners can only reach you through an inquiry or visit request.",
+  "terms.s5.title": "Contact",
+  "terms.s5.body": "If you have questions about these terms, contact us.",
+
   // Common
   "common.loading": "Loading...",
   "common.error": "Something went wrong. Please try again.",
