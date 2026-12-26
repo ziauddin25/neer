@@ -42,9 +42,9 @@ export default async function PropertiesPage({
 
   return (
     <main className="mx-auto max-w-6xl px-4 py-10">
-      <header className="mb-8">
+      <header className="mb-8 text-center">
         <h1 className="text-3xl font-bold"><Tx k="properties.title" /></h1>
-        <p className="mt-2 text-muted-foreground"><Tx k="properties.subtitle" /></p>
+        <p className="mx-auto mt-2 max-w-2xl text-muted-foreground"><Tx k="properties.subtitle" /></p>
       </header>
       <PropertyBrowser listings={listings} areas={AREAS} query={query} />
     </main>

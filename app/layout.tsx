@@ -5,8 +5,8 @@ import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getSessionUser } from "@/lib/auth/session";
 
 export const metadata: Metadata = {
-  title: "Neer (নীড়) — Rental Marketplace",
-  description: "যেখানে খুঁজে পাবেন নিজের ঘর। Find rental homes and list properties in Dhaka.",
+  title: "Neer — Rental Marketplace",
+  description: "Find rental homes and list properties in Dhaka. Verify owners, connect directly, and schedule visits.",
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

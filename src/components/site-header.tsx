@@ -142,7 +142,7 @@ export function SiteFooter() {
     [
       { href: "/properties", label: t("nav.findHome") },
       { href: "/requests", label: t("footer.requirements") },
-      { href: "/how-it-works", label: t("footer.safety") },
+      { href: "/locations", label: t("footer.locations") },
     ],
     [
       { href: "/about", label: t("footer.about") },
@@ -190,7 +190,7 @@ export function SiteFooter() {
       <div className="mx-auto max-w-6xl px-4">
         <div className="relative overflow-hidden rounded-[1.75rem] sm:rounded-[2rem]">
         {/* Upper cream content */}
-        <div className="bg-surface px-6 pb-16 pt-10 sm:px-10 sm:pb-20 sm:pt-12">
+        <div className="bg-background px-6 pb-16 pt-10 sm:px-10 sm:pb-20 sm:pt-12">
           <div className="flex flex-col gap-10 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-sm">
               <Link href="/" aria-label="নীড় Neer — home">
@@ -237,7 +237,7 @@ export function SiteFooter() {
           />
 
           {/* surface fade at top so image blends into cream section */}
-          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[55%] bg-gradient-to-b from-surface via-surface/60 to-transparent" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[55%] bg-gradient-to-b from-background via-background/60 to-transparent" />
           {/* subtle burgundy integration overlay at bottom */}
           <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-b from-transparent via-transparent to-[#770101]/20" />
           <div
