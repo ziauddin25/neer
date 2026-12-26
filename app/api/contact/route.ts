@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { rateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,9 @@ const schema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "contact", 10, 60 * 60 * 1000);
+  if (limited) return limited;
+
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {

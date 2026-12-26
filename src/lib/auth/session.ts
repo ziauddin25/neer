@@ -6,7 +6,14 @@ export const SESSION_COOKIE = "neer_session";
 const SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 function secret(): string {
-  return process.env.AUTH_SECRET ?? "neer-dev-secret-change-me";
+  const s = process.env.AUTH_SECRET;
+  if (!s) {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error("AUTH_SECRET environment variable is required in production.");
+    }
+    return "neer-dev-secret-change-me";
+  }
+  return s;
 }
 
 interface SessionPayload {

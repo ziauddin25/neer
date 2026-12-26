@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { listRequirements } from "@/lib/services/requirements";
 import { USER_REQUIREMENTS } from "@/lib/api/mock/listings";
+import { getSessionUser } from "@/lib/auth/session";
+import { rateLimit } from "@/lib/rate-limit";
 import type { ListRequirementsQuery } from "@/lib/api/queries";
 import type { HomeRequirement } from "@/lib/types";
 
@@ -39,6 +41,13 @@ const schema = z.object({
 });
 
 export async function POST(request: NextRequest) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Login required." } }, { status: 401 });
+  }
+  const limited = rateLimit(request, "requirements-create", 20, 60 * 60 * 1000);
+  if (limited) return limited;
+
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {
@@ -50,6 +59,7 @@ export async function POST(request: NextRequest) {
   const d = parsed.data;
   const requirement: HomeRequirement = {
     id: `req-user-${Date.now()}`,
+    ownerId: user.id,
     budgetMin: d.budgetMin,
     budgetMax: d.budgetMax,
     bedrooms: d.bedrooms,
@@ -57,7 +67,7 @@ export async function POST(request: NextRequest) {
     moveInDate: d.moveInDate || undefined,
     urgency: d.urgency,
     description: d.description,
-    postedByName: "You (demo)",
+    postedByName: user.name,
     verificationStatus: "pending",
     isDemo: true,
     createdAt: new Date().toISOString(),

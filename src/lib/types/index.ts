@@ -36,6 +36,8 @@ export interface PropertyImage {
  */
 export interface PropertyListing {
   id: string;
+  /** Authenticated owner user id. Absent on seed/demo listings. */
+  ownerId?: string;
   title: string;
   description: string;
   areaId: AreaId;
@@ -79,6 +81,8 @@ export type RequirementUrgency = "immediate" | "within_1_month" | "within_3_mont
  */
 export interface HomeRequirement {
   id: string;
+  /** Authenticated poster user id. Absent on seed/demo requirements. */
+  ownerId?: string;
   /** Budget range in BDT per month. */
   budgetMin: number;
   budgetMax: number;

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { listListings } from "@/lib/services/listings";
 import { USER_LISTINGS } from "@/lib/api/mock/listings";
+import { getSessionUser } from "@/lib/auth/session";
+import { rateLimit } from "@/lib/rate-limit";
 import type { ListListingsQuery, ListingSort } from "@/lib/api/queries";
 import type { PropertyListing } from "@/lib/types";
 
@@ -60,6 +62,14 @@ const AREA_NAMES: Record<string, string> = {
 };
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(request, "listings-create", 20, 60 * 60 * 1000);
+  if (limited) return limited;
+
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Login required." } }, { status: 401 });
+  }
+
   const body = await request.json().catch(() => null);
   const parsed = createSchema.safeParse(body);
   if (!parsed.success) {
@@ -71,6 +81,7 @@ export async function POST(request: NextRequest) {
   const d = parsed.data;
   const listing: PropertyListing = {
     id: `lst-user-${Date.now()}`,
+    ownerId: user.id,
     title: d.title,
     description: d.description,
     areaId: d.areaId,
@@ -86,7 +97,7 @@ export async function POST(request: NextRequest) {
     amenities: [],
     utilitiesIncluded: [],
     availableFrom: d.availableFrom,
-    postedByName: "You (demo)",
+    postedByName: user.name,
     verificationStatus: "pending",
     moderationStatus: "PENDING_REVIEW",
     availabilityStatus: "PENDING_CONFIRMATION",
