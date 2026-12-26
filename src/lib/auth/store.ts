@@ -44,15 +44,22 @@ function toPublic(u: StoredUser): PublicUser {
 
 /** Seed a default admin on first run so /admin stays reachable in dev. */
 function ensureSeed() {
+  const isProd = process.env.NODE_ENV === "production";
+  const email = process.env.ADMIN_SEED_EMAIL;
+  const password = process.env.ADMIN_SEED_PASSWORD;
+
+  // Never create an admin with predictable credentials in production.
+  if (isProd && (!email || !password)) return;
+  const seedEmail = (isProd ? email : (email ?? "admin@neer.local"))!.toLowerCase();
+  const seedPassword = isProd ? password! : (password ?? "admin123");
+
   const users = readUsers();
   if (users.some((u) => u.role === "admin")) return;
-  const email = (process.env.ADMIN_SEED_EMAIL ?? "admin@neer.local").toLowerCase();
-  const password = process.env.ADMIN_SEED_PASSWORD ?? "admin123";
   users.push({
     id: "usr-admin-seed",
     name: "Neer Admin",
-    email,
-    passwordHash: hashPassword(password),
+    email: seedEmail,
+    passwordHash: hashPassword(seedPassword),
     role: "admin",
     createdAt: new Date().toISOString(),
   });

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { MOCK_LISTINGS, USER_LISTINGS } from "@/lib/api/mock/listings";
 import { recordAudit } from "@/lib/api/mock/admin";
+import { getSessionUser } from "@/lib/auth/session";
 import type { AvailabilityStatus, ModerationStatus } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -25,6 +26,14 @@ const AVAILABILITY_BY_ACTION: Record<string, AvailabilityStatus> = {
 };
 
 export async function POST(request: NextRequest) {
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Login required." } }, { status: 401 });
+  }
+  if (user.role !== "admin") {
+    return NextResponse.json({ error: { code: "FORBIDDEN", message: "Admin only." } }, { status: 403 });
+  }
+
   const body = await request.json().catch(() => null);
   const parsed = schema.safeParse(body);
   if (!parsed.success) {

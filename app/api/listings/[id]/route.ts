@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { getListing } from "@/lib/services/listings";
 import { USER_LISTINGS } from "@/lib/api/mock/listings";
+import { getSessionUser } from "@/lib/auth/session";
 
 export const dynamic = "force-dynamic";
 
@@ -34,10 +35,23 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
+
+  const user = await getSessionUser();
+  if (!user) {
+    return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Login required." } }, { status: 401 });
+  }
+
   const idx = USER_LISTINGS.findIndex((l) => l.id === id);
   if (idx === -1) {
     return NextResponse.json(
       { error: { code: "FORBIDDEN", message: "Only user-created listings can be edited in demo mode." } },
+      { status: 403 },
+    );
+  }
+  const existing = USER_LISTINGS[idx];
+  if (existing.ownerId !== user.id && user.role !== "admin") {
+    return NextResponse.json(
+      { error: { code: "FORBIDDEN", message: "You can only edit your own listings." } },
       { status: 403 },
     );
   }
