@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const user = await getSessionUser();
   return (
-    <html lang="bn">
+    <html lang="en">
       <body className="flex min-h-screen flex-col antialiased">
         <LangProvider>
           <SiteHeader user={user} />
