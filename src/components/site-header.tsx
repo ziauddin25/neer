@@ -1,12 +1,124 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import {
+  LayoutDashboard,
+  LogOut,
+  Plus,
+  Settings,
+  User,
+} from "lucide-react";
 import { useLang } from "@/components/providers";
 import type { PublicUser } from "@/lib/auth/store";
 import { LOCALE_LABELS, type Locale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+
+function initials(name: string) {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("");
+}
+
+function UserMenu({ user }: { user: PublicUser }) {
+  const { t } = useLang();
+  const router = useRouter();
+  const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => setOpen(false), [pathname]);
+
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(e: MouseEvent) {
+      if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false);
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  async function logout() {
+    setOpen(false);
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  }
+
+  const items = [
+    { href: "/dashboard", label: t("nav.dashboard"), icon: LayoutDashboard },
+    { href: "/dashboard/properties/new", label: t("nav.postProperty"), icon: Plus },
+    { href: "/dashboard/profile", label: t("dashboard.profile"), icon: User },
+    { href: "/dashboard/settings", label: t("dashboard.settings"), icon: Settings },
+  ];
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={user.name}
+        className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground transition-transform hover:scale-105"
+      >
+        {initials(user.name)}
+      </button>
+
+      {open ? (
+        <div
+          role="menu"
+          className="absolute right-0 top-12 z-50 w-56 overflow-hidden rounded-2xl border border-border bg-card shadow-xl"
+        >
+          <div className="border-b border-border px-4 py-3">
+            <p className="truncate text-sm font-semibold text-foreground">{user.name}</p>
+            <p className="truncate text-xs text-muted-foreground">{user.email}</p>
+          </div>
+          <ul className="p-1.5">
+            {items.map((item) => {
+              const Icon = item.icon;
+              return (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    role="menuitem"
+                    onClick={() => setOpen(false)}
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-medium text-foreground transition-colors hover:bg-chip"
+                  >
+                    <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <div className="border-t border-border p-1.5">
+            <button
+              type="button"
+              role="menuitem"
+              onClick={logout}
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-[15px] font-medium text-danger transition-colors hover:bg-danger/10"
+            >
+              <LogOut className="h-4 w-4" aria-hidden />
+              {t("nav.logout")}
+            </button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
 
 function LanguageSwitcher({ className }: { className?: string }) {
   const { locale, setLocale } = useLang();
@@ -34,7 +146,15 @@ function LanguageSwitcher({ className }: { className?: string }) {
 export function SiteHeader({ user }: { user?: PublicUser | null }) {
   const { t } = useLang();
   const pathname = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+
+  async function logout() {
+    setOpen(false);
+    await fetch("/api/auth/logout", { method: "POST" });
+    router.push("/");
+    router.refresh();
+  }
 
   const navItems = [
     { href: "/properties", label: t("nav.findHome") },
@@ -67,20 +187,13 @@ export function SiteHeader({ user }: { user?: PublicUser | null }) {
 
         <div className="hidden items-center gap-2 md:flex">
           <LanguageSwitcher />
-          {user ? (
-            <Link
-              href="/dashboard"
-              className="rounded-full px-4 py-2 text-[15px] font-semibold text-foreground transition-colors hover:bg-chip"
-            >
-              {t("nav.dashboard")}
-            </Link>
-          ) : null}
           <Link
             href="/dashboard/properties/new"
             className="rounded-full bg-primary px-6 py-3 text-[15px] font-semibold text-primary-foreground transition-colors hover:bg-primary-hover"
           >
             {t("nav.postProperty")}
           </Link>
+          {user ? <UserMenu user={user} /> : null}
         </div>
 
         <div className="flex items-center gap-2 md:hidden">
@@ -114,11 +227,22 @@ export function SiteHeader({ user }: { user?: PublicUser | null }) {
               </li>
             ))}
             {user ? (
-              <li>
-                <Link href="/dashboard" onClick={() => setOpen(false)} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-chip">
-                  {t("nav.dashboard")}
-                </Link>
-              </li>
+              <>
+                <li>
+                  <Link href="/dashboard" onClick={() => setOpen(false)} className="block rounded-xl px-4 py-3 text-[15px] font-medium hover:bg-chip">
+                    {t("nav.dashboard")}
+                  </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={logout}
+                    className="block w-full rounded-xl px-4 py-3 text-left text-[15px] font-medium text-danger hover:bg-danger/10"
+                  >
+                    {t("nav.logout")}
+                  </button>
+                </li>
+              </>
             ) : null}
             <li>
               <Link
