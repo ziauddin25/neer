@@ -1,0 +1,284 @@
+// Neer — PostgreSQL schema (Phase 6)
+// Mirrors src/lib/types. Enum values are SCREAMING_SNAKE in DB;
+// service mappers translate to the app's string unions.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ---------- Auth & users ----------
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  /// Clerk user id when AUTH_PROVIDER=clerk. Null for legacy/local accounts.
+  clerkId      String?    @unique
+  email        String     @unique
+  name         String
+  /// NEVER trust client-provided roles — set server-side only (seed/admin).
+  role         Role       @default(USER)
+  status       UserStatus @default(ACTIVE)
+  /// Legacy local-auth password hash. Null for Clerk-managed users.
+  passwordHash String?
+  /// Seed/demo accounts — badged in admin UI, never real users.
+  isDemo       Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+
+  listings      PropertyListing[]
+  requirements  HomeRequirement[]
+  inquiries     Inquiry[]
+  visits        Visit[]
+  auditLogs     AuditLog[]
+}
+
+// ---------- Marketplace ----------
+
+enum ModerationStatus {
+  DRAFT
+  PENDING_REVIEW
+  NEEDS_CHANGES
+  REJECTED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum AvailabilityStatus {
+  AVAILABLE
+  PENDING_CONFIRMATION
+  UNAVAILABLE
+  RENTED
+}
+
+enum VerificationStatus {
+  PENDING
+  VERIFIED
+  REJECTED
+}
+
+enum Furnishing {
+  UNFURNISHED
+  SEMI_FURNISHED
+  FULLY_FURNISHED
+}
+
+enum PropertyType {
+  APARTMENT
+  FAMILY_HOUSE
+  SINGLE_ROOM
+  OFFICE
+  SUBLET
+}
+
+enum RentalCategory {
+  FAMILY
+  BACHELOR
+  SUBLET
+  OFFICE
+}
+
+model PropertyListing {
+  id                   String             @id @default(cuid())
+  owner                User?              @relation(fields: [ownerId], references: [id])
+  ownerId              String?
+  title                String
+  description          String
+  /// Area id from the static AREAS config (mirpur-12 | pallabi | uttara-sector-18).
+  areaId               String
+  locationDetail       String
+  priceMonthly         Int // BDT
+  bedrooms             Int
+  bathrooms            Int
+  areaSqft             Int
+  floor                Int?
+  totalFloors          Int?
+  furnishing           Furnishing
+  propertyType         PropertyType?
+  rentalCategory       RentalCategory?
+  amenities            String[]
+  serviceChargeMonthly Int? // BDT
+  deposit              Int? // BDT
+  moderationStatus     ModerationStatus   @default(DRAFT)
+  availabilityStatus   AvailabilityStatus @default(PENDING_CONFIRMATION)
+  /// When availability was last confirmed by the owner.
+  lastConfirmedAt      DateTime?
+  utilitiesIncluded    String[]
+  availableFrom        String // ISO date
+  /// Display name only — never phone/email.
+  postedByName         String
+  verificationStatus   VerificationStatus @default(PENDING)
+  /// Demo/seed records must be badged in UI; never presented as real.
+  isDemo               Boolean            @default(false)
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  images    ListingImage[]
+  inquiries Inquiry[]
+  visits    Visit[]
+
+  @@index([moderationStatus, areaId])
+  @@index([ownerId])
+}
+
+model ListingImage {
+  id        String          @id @default(cuid())
+  url       String
+  alt       String
+  listing   PropertyListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingId String
+}
+
+enum RequirementUrgency {
+  IMMEDIATE
+  WITHIN_1_MONTH
+  WITHIN_3_MONTHS
+  FLEXIBLE
+}
+
+model HomeRequirement {
+  id                String              @id @default(cuid())
+  owner             User?               @relation(fields: [ownerId], references: [id])
+  ownerId           String?
+  budgetMin         Int // BDT / month
+  budgetMax         Int // BDT / month
+  bedrooms          Int
+  preferredAreaIds  String[]
+  moveInDate        String? // ISO date
+  urgency           RequirementUrgency
+  description       String
+  postedByName      String
+  verificationStatus VerificationStatus @default(PENDING)
+  isDemo            Boolean             @default(false)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+
+  inquiries Inquiry[]
+
+  @@index([ownerId])
+}
+
+// ---------- Interactions (private contact — masked to non-owners) ----------
+
+enum InquiryStatus {
+  NEW
+  RESPONDED
+  CONTACT_SHARED
+  CLOSED
+  SPAM
+}
+
+enum InquiryDirection {
+  SENT
+  RECEIVED
+}
+
+model Inquiry {
+  id            String           @id @default(cuid())
+  listing       PropertyListing? @relation(fields: [listingId], references: [id], onDelete: SetNull)
+  listingId     String?
+  requirement   HomeRequirement? @relation(fields: [requirementId], references: [id], onDelete: SetNull)
+  requirementId String?
+  /// Sender display info — private, masked in admin/public views.
+  name          String
+  phone         String
+  message       String?
+  status        InquiryStatus    @default(NEW)
+  direction     InquiryDirection @default(SENT)
+  /// Authenticated sender, when posted while logged in.
+  sender        User?            @relation(fields: [userId], references: [id])
+  userId        String?
+  isDemo        Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+
+  @@index([listingId])
+  @@index([userId])
+}
+
+enum VisitStatus {
+  REQUESTED
+  ACCEPTED
+  RESCHEDULED
+  COMPLETED
+  CANCELLED
+}
+
+model Visit {
+  id        String          @id @default(cuid())
+  listing   PropertyListing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  listingId String
+  name      String
+  phone     String
+  date      String // ISO date
+  time      String
+  status    VisitStatus     @default(REQUESTED)
+  requester User?           @relation(fields: [userId], references: [id])
+  userId    String?
+  isDemo    Boolean         @default(false)
+  createdAt DateTime        @default(now())
+
+  @@index([listingId])
+  @@index([userId])
+}
+
+// ---------- Contact & admin ----------
+
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  message   String
+  createdAt DateTime @default(now())
+}
+
+enum ReportTargetType {
+  LISTING
+  REQUIREMENT
+  USER
+}
+
+enum ReportStatus {
+  OPEN
+  REVIEWING
+  RESOLVED
+  DISMISSED
+}
+
+model Report {
+  id         String           @id @default(cuid())
+  targetType ReportTargetType
+  targetId   String
+  reason     String
+  status     ReportStatus     @default(OPEN)
+  isDemo     Boolean          @default(false)
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actor      User?    @relation(fields: [actorId], references: [id])
+  actorId    String?
+  /// Display name snapshot — survives user deletion/renames.
+  actorName  String
+  action     String
+  targetType String
+  targetId   String
+  note       String?
+  createdAt  DateTime @default(now())
+
+  @@index([targetType, targetId])
+}

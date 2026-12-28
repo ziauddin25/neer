@@ -72,6 +72,6 @@ Spec: `NeerFinalGoal.md` + `public/design/Neer_Master_UI_UX_Design_Specification
 
 ## Pending / Next Phases
 - [ ] **Folder rename** `flatcheck-bd` → `neer` (blocked while session open; run `ren flatcheck-bd neer` in `C:\workspace` after closing Devin)
-- [ ] Phase 5: visual QA at mobile/desktop widths (user preview pass)
+- [ ] Phase 5: visual QA at mobile/desktop widths (user preview pass) — automated checks done; fixes: sent inquiries/visits visibility, requests filter persistence/i18n, `/properties` pagination
 - [ ] Phase 6–7: real backend — Postgres + Prisma (decision needed), production auth provider, image storage, deploy target
 - [ ] `.env.local`: set `AUTH_SECRET` for production; `ADMIN_SEED_*` to change seeded admin

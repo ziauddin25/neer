@@ -132,6 +132,8 @@ const bn: Record<string, string> = {
   "requests.respond": "আমার কাছে মিল আছে",
   "requests.empty": "এখন কোনো প্রয়োজন পাওয়া যায়নি।",
   "requests.postNew": "আমার বাসার প্রয়োজন পোস্ট করুন",
+  "requests.filters.minBudget": "সর্বনিম্ন বাজেট",
+  "requests.filters.maxBudget": "সর্বোচ্চ বাজেট",
 
   // Locations
   "locations.title": "এলাকা",
@@ -259,6 +261,8 @@ const bn: Record<string, string> = {
   "common.notFound": "পাওয়া যায়নি",
   "common.back": "ফিরে যান",
   "common.viewAll": "সব দেখুন",
+  "common.previous": "আগের",
+  "common.next": "পরের",
   "common.bed": "বেড",
   "common.bath": "বাথ",
   "common.sqft": "বর্গফুট",

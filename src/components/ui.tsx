@@ -133,6 +133,69 @@ export function Select({ className, children, ...props }: SelectHTMLAttributes<H
   );
 }
 
+/* ---------- Pagination ---------- */
+export function Pagination({
+  basePath,
+  params,
+  page,
+  totalPages,
+  prevLabel,
+  nextLabel,
+}: {
+  basePath: string;
+  params: Record<string, string | undefined>;
+  page: number;
+  totalPages: number;
+  prevLabel: ReactNode;
+  nextLabel: ReactNode;
+}) {
+  if (totalPages <= 1) return null;
+
+  const href = (p: number) => {
+    const sp = new URLSearchParams();
+    for (const [k, v] of Object.entries(params)) {
+      if (v != null && v !== "") sp.set(k, v);
+    }
+    if (p > 1) sp.set("page", String(p));
+    const qs = sp.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
+
+  const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+
+  return (
+    <nav className="mt-8 flex items-center justify-center gap-2" aria-label="Pagination">
+      {page > 1 ? (
+        <Link href={href(page - 1)} className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold hover:bg-chip">
+          {prevLabel}
+        </Link>
+      ) : (
+        <span className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-muted-foreground/50">{prevLabel}</span>
+      )}
+      {pages.map((p) => (
+        <Link
+          key={p}
+          href={href(p)}
+          aria-current={p === page ? "page" : undefined}
+          className={cn(
+            "flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold transition-colors",
+            p === page ? "bg-primary text-primary-foreground" : "border border-border bg-surface hover:bg-chip",
+          )}
+        >
+          {p}
+        </Link>
+      ))}
+      {page < totalPages ? (
+        <Link href={href(page + 1)} className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold hover:bg-chip">
+          {nextLabel}
+        </Link>
+      ) : (
+        <span className="rounded-full border border-border bg-surface px-4 py-2 text-sm font-semibold text-muted-foreground/50">{nextLabel}</span>
+      )}
+    </nav>
+  );
+}
+
 /* ---------- Empty state ---------- */
 export function EmptyState({ title, body, action }: { title: ReactNode; body?: ReactNode; action?: ReactNode }) {
   return (

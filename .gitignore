@@ -36,3 +36,6 @@ next-env.d.ts
 
 # local user data (auth accounts)
 /data/
+
+# local dev uploads (not durable — dev only)
+/public/uploads/

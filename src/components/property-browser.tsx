@@ -13,10 +13,12 @@ export function PropertyBrowser({
   listings,
   areas,
   query,
+  total,
 }: {
   listings: PropertyListing[];
   areas: Area[];
   query: ListListingsQuery;
+  total?: number;
 }) {
   const { t } = useLang();
   const router = useRouter();
@@ -82,7 +84,7 @@ export function PropertyBrowser({
       </form>
 
       <p className="mt-6 text-sm text-muted-foreground">
-        {listings.length} {t("properties.results")}
+        {total ?? listings.length} {t("properties.results")}
       </p>
 
       {listings.length === 0 ? (

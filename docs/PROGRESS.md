@@ -37,13 +37,27 @@ Dev server: `pnpm dev` → http://localhost:3000
 - `/admin/properties` — all statuses, filter chips, working moderation actions (approve/reject/request-changes/confirm-availability) → `POST /api/admin/moderate` + audit log.
 - `/admin/requests`, `/users`, `/verifications` (4 distinct checks), `/inquiries` (masked contacts), `/visits`, `/reports`, `/audit-logs`.
 
-## ⏳ Phase 5 — Testing & QA
-- `pnpm typecheck` ✅, `pnpm build` ✅ (35 routes).
-- Manual visual QA pass still recommended at 360/390/768/1024/1440px.
+## 🔶 Phase 5 — Testing & QA (in progress)
+- `pnpm typecheck` ✅, `pnpm build` ✅.
+- All routes curl-tested: public 200, `/dashboard/*` + `/admin/*` → 307 login redirect, 404 works.
+- Auth flow verified: register/login/logout, profile PATCH, requirement POST, inquiry/visit POST.
+- Fixed: sent inquiries/visits were invisible to the sender (added `userId` + scoped service `src/lib/services/interactions.ts`; dashboard stats now match).
+- Fixed: `/requests` filters now persist values and are fully localized (`RequestsFilters`).
+- Added: pagination on `/properties` (PAGE_SIZE 6, preserves filters, i18n prev/next).
+- Remaining: manual visual QA at 360/390/768/1024/1440px (user preview pass).
 
-## ⏳ Phase 6–7 — Real backend & deployment
-- Not started. Requires decisions: DB (Postgres+Prisma candidate), auth provider, image storage, deploy target.
-- Service interfaces are already adapter-shaped for the swap.
+## 🔶 Phase 6 — Real Backend Integration (scaffold stage 1 done)
+- `prisma/schema.prisma` — full schema: User (clerkId, role, status, passwordHash, isDemo), PropertyListing + ListingImage, HomeRequirement, Inquiry, Visit, ContactMessage, Report, AuditLog. Moderation/availability kept as separate enums per spec.
+- Prisma 6.19.3 + @prisma/client pinned (v7 rejected — breaking config changes); client generated.
+- `src/lib/env.ts` — `DATA_MODE` (mock|db), `AUTH_PROVIDER` (local|clerk), `STORAGE_DRIVER` flags; all default to existing behavior.
+- `src/lib/db.ts` — lazy Prisma singleton (mock mode never connects).
+- `src/lib/auth/clerk-session.ts` — Clerk `auth()`/`currentUser()` → DB user upsert; role from DB/`ADMIN_EMAILS` only. Wired into `getSessionUser()` via dynamic import — zero impact without keys.
+- `src/lib/storage/` — `StorageDriver` interface + local-disk dev driver (refuses in production unless `ALLOW_LOCAL_UPLOADS_IN_PROD=1`); cloudinary/s3 slots ready.
+- `prisma/seed.ts` — idempotent seed: demo listings/requirements/interactions/reports/audit + demo users + `data/users.json` accounts (passwordHash preserved) + env admin.
+- Scripts: `db:generate`, `db:migrate`, `db:deploy`, `db:seed`, `db:studio`. `.env.example` documents all vars. `/public/uploads/` gitignored.
+- **Not done yet**: service/route rewiring to Prisma (next stage), Clerk middleware + sign-in UI swap, upload endpoint, migration run (needs DATABASE_URL).
+
+## ⏳ Phase 7 — Deployment and pilot preparation
 
 ## Known gaps / demo limitations
 - Mock persistence is in-memory (resets on server restart) — acceptable for demo per spec §10 warning.

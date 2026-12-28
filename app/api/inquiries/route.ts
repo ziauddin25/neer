@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
-import { MOCK_INQUIRIES, USER_INQUIRIES, type DemoInquiry } from "@/lib/api/mock/interactions";
-import { MOCK_LISTINGS, USER_LISTINGS } from "@/lib/api/mock/listings";
+import { USER_INQUIRIES, type DemoInquiry } from "@/lib/api/mock/interactions";
 import { getSessionUser } from "@/lib/auth/session";
 import { rateLimit } from "@/lib/rate-limit";
+import { listInquiriesForUser } from "@/lib/services/interactions";
 
 export const dynamic = "force-dynamic";
 
@@ -12,18 +12,7 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ error: { code: "UNAUTHORIZED", message: "Login required." } }, { status: 401 });
   }
-
-  const all = [...MOCK_INQUIRIES, ...USER_INQUIRIES];
-  if (user.role === "admin") {
-    return NextResponse.json({ data: all });
-  }
-
-  // Regular users only see inquiries on listings they own.
-  const ownedListingIds = new Set(
-    [...MOCK_LISTINGS, ...USER_LISTINGS].filter((l) => l.ownerId === user.id).map((l) => l.id),
-  );
-  const scoped = all.filter((i) => i.listingId != null && ownedListingIds.has(i.listingId));
-  return NextResponse.json({ data: scoped });
+  return NextResponse.json({ data: listInquiriesForUser(user) });
 }
 
 const schema = z.object({
@@ -46,11 +35,13 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
+  const user = await getSessionUser();
   const record: DemoInquiry = {
     id: `inq-${Date.now()}`,
     ...parsed.data,
     status: "NEW",
     direction: "sent",
+    userId: user?.id,
     isDemo: true,
     createdAt: new Date().toISOString(),
   };

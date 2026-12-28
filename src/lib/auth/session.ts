@@ -1,5 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { isClerkMode } from "@/lib/env";
 import { findUserById, toPublicUser, type PublicUser } from "./store";
 
 export const SESSION_COOKIE = "neer_session";
@@ -53,6 +54,10 @@ export function verifySessionToken(token: string): string | null {
 
 /** Server-side: current session user (fresh from store), or null. */
 export async function getSessionUser(): Promise<PublicUser | null> {
+  if (isClerkMode()) {
+    const { getClerkSessionUser } = await import("./clerk-session");
+    return getClerkSessionUser();
+  }
   const store = await cookies();
   const token = store.get(SESSION_COOKIE)?.value;
   if (!token) return null;

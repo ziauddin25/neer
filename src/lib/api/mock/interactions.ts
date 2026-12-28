@@ -12,6 +12,8 @@ export interface DemoInquiry {
   message: string;
   status: "NEW" | "RESPONDED" | "CONTACT_SHARED" | "CLOSED" | "SPAM";
   direction: "sent" | "received";
+  /** Authenticated sender, when the inquiry was posted while logged in. */
+  userId?: string;
   isDemo: boolean;
   createdAt: string;
 }
@@ -24,6 +26,8 @@ export interface DemoVisit {
   date: string;
   time: string;
   status: "REQUESTED" | "ACCEPTED" | "RESCHEDULED" | "COMPLETED" | "CANCELLED";
+  /** Authenticated requester, when the visit was posted while logged in. */
+  userId?: string;
   isDemo: boolean;
   createdAt: string;
 }

@@ -50,7 +50,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   }
 
   return (
-    <Card className="mx-auto w-full max-w-md p-6 md:p-8">
+    <Card className="mx-auto w-full max-w-xl p-6 md:p-8">
       <h1 className="text-2xl font-bold">
         {mode === "login" ? t("auth.login.title") : t("auth.register.title")}
       </h1>

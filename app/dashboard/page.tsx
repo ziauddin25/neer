@@ -11,22 +11,27 @@ import {
 import { Tx } from "@/components/providers";
 import { Badge, ButtonLink, Card } from "@/components/ui";
 import { USER_LISTINGS, USER_REQUIREMENTS, MOCK_LISTINGS } from "@/lib/api/mock/listings";
-import { MOCK_INQUIRIES, MOCK_VISITS } from "@/lib/api/mock/interactions";
+import { getSessionUser } from "@/lib/auth/session";
+import { listInquiriesForUser, listVisitsForUser } from "@/lib/services/interactions";
 
 export const dynamic = "force-dynamic";
 
 const listingTitle = (id?: string) => MOCK_LISTINGS.find((l) => l.id === id)?.title ?? "—";
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const user = await getSessionUser();
+  const inquiries = user ? listInquiriesForUser(user) : [];
+  const visits = user ? listVisitsForUser(user) : [];
+
   const stats = [
     { label: "dashboard.myProperties", value: USER_LISTINGS.length, href: "/dashboard/properties", icon: Home },
     { label: "dashboard.myRequirements", value: USER_REQUIREMENTS.length, href: "/dashboard/requests", icon: ClipboardList },
-    { label: "dashboard.inquiries", value: MOCK_INQUIRIES.length, href: "/dashboard/inquiries", icon: MessageSquare },
-    { label: "dashboard.visits", value: MOCK_VISITS.length, href: "/dashboard/visits", icon: CalendarDays },
+    { label: "dashboard.inquiries", value: inquiries.length, href: "/dashboard/inquiries", icon: MessageSquare },
+    { label: "dashboard.visits", value: visits.length, href: "/dashboard/visits", icon: CalendarDays },
   ];
 
   const activity = [
-    ...MOCK_INQUIRIES.map((i) => ({
+    ...inquiries.map((i) => ({
       id: i.id,
       kind: "inquiry" as const,
       title: listingTitle(i.listingId),
@@ -34,7 +39,7 @@ export default function DashboardPage() {
       status: i.status,
       at: i.createdAt,
     })),
-    ...MOCK_VISITS.map((v) => ({
+    ...visits.map((v) => ({
       id: v.id,
       kind: "visit" as const,
       title: listingTitle(v.listingId),

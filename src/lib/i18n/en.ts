@@ -132,6 +132,8 @@ const en: Record<string, string> = {
   "requests.respond": "I have a match",
   "requests.empty": "No requirements posted right now.",
   "requests.postNew": "Post my home requirement",
+  "requests.filters.minBudget": "Min budget",
+  "requests.filters.maxBudget": "Max budget",
 
   // Locations
   "locations.title": "Locations",
@@ -259,6 +261,8 @@ const en: Record<string, string> = {
   "common.notFound": "Not found",
   "common.back": "Back",
   "common.viewAll": "View all",
+  "common.previous": "Previous",
+  "common.next": "Next",
   "common.bed": "bed",
   "common.bath": "bath",
   "common.sqft": "sqft",
